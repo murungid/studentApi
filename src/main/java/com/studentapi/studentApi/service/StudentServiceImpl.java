@@ -2,6 +2,7 @@ package com.studentapi.studentApi.service;
 
 import com.studentapi.studentApi.dto.StudentRequestDTO;
 import com.studentapi.studentApi.dto.StudentResponseDTO;
+import com.studentapi.studentApi.exception.StudentNotFoundException;
 import com.studentapi.studentApi.model.Student;
 import com.studentapi.studentApi.repository.StudentRepository;
 import lombok.RequiredArgsConstructor;
@@ -52,14 +53,14 @@ public class StudentServiceImpl implements StudentService{
     @Override
     public StudentResponseDTO getStudentById(Long id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("student not found"));
+                .orElseThrow(()->new StudentNotFoundException("student not found with id"+ id));
         return mapToResponse(student);
     }
 
     @Override
     public StudentResponseDTO updateStudent(Long id, StudentRequestDTO dto) {
         Student existing = studentRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("student not found"));
+                .orElseThrow(()->new StudentNotFoundException("student not found with id"+ id));
         existing.setFirstName(dto.getFirstName());
         existing.setLastName(dto.getLastName());
         existing.setEmail(dto.getEmail());
@@ -72,7 +73,7 @@ public class StudentServiceImpl implements StudentService{
     @Override
     public void deleteStudent(Long id) {
         if(!studentRepository.existsById(id)){
-            throw new RuntimeException("student not found");
+            throw new StudentNotFoundException("student not found with id "+ id);
         }
         studentRepository.deleteById(id);
     }
